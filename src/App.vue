@@ -12,8 +12,13 @@ const snack = ref(false)
 const snackText = ref('')
 const favorites = ref(new Set(JSON.parse(localStorage.getItem('wp-favs') || '[]')))
 const showFavsOnly = ref(false)
+const hideAi = ref(false)
 
 const PAGE = 36
+
+function isAi(item) {
+  return item.ai !== false
+}
 
 onMounted(async () => {
   try {
@@ -38,7 +43,7 @@ function onScroll() {
   }
 }
 
-watch([query, showFavsOnly], () => {
+watch([query, showFavsOnly, hideAi], () => {
   visibleCount.value = PAGE
 })
 
@@ -46,6 +51,7 @@ const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
   return wallpapers.value.filter((item) => {
     if (showFavsOnly.value && !favorites.value.has(item.file)) return false
+    if (hideAi.value && isAi(item)) return false
     if (!q) return true
     return item.file.toLowerCase().includes(q) || item.title.toLowerCase().includes(q)
   })
@@ -64,6 +70,12 @@ function toggleFav(file) {
   else next.add(file)
   favorites.value = next
   localStorage.setItem('wp-favs', JSON.stringify([...next]))
+}
+
+function resetFilters() {
+  query.value = ''
+  showFavsOnly.value = false
+  hideAi.value = false
 }
 
 async function downloadItem(item) {
@@ -92,6 +104,14 @@ async function downloadItem(item) {
       <v-chip size="small" class="mr-3" variant="tonal">
         {{ filtered.length.toLocaleString() }}
       </v-chip>
+      <v-btn
+        :variant="hideAi ? 'flat' : 'text'"
+        :color="hideAi ? 'primary' : undefined"
+        prepend-icon="mdi-robot-off-outline"
+        @click="hideAi = !hideAi"
+      >
+        Hide AI
+      </v-btn>
       <v-btn
         :variant="showFavsOnly ? 'flat' : 'text'"
         :color="showFavsOnly ? 'primary' : undefined"
@@ -126,7 +146,7 @@ async function downloadItem(item) {
 
         <div v-else-if="!filtered.length" class="text-center py-16">
           <div class="text-h6 mb-2">No results</div>
-          <v-btn variant="tonal" @click="query = ''; showFavsOnly = false">Reset</v-btn>
+          <v-btn variant="tonal" @click="resetFilters">Reset</v-btn>
         </div>
 
         <v-row v-else dense>
@@ -146,11 +166,21 @@ async function downloadItem(item) {
               <v-img
                 :src="item.src"
                 :alt="item.title"
-                aspect-ratio="16/9"
+                :aspect-ratio="16 / 9"
                 cover
                 lazy
               >
-                <div class="d-flex justify-end pa-2">
+                <div class="d-flex justify-space-between align-start pa-2">
+                  <v-chip
+                    v-if="isAi(item)"
+                    size="x-small"
+                    variant="flat"
+                    color="surface"
+                    class="ai-badge"
+                  >
+                    AI
+                  </v-chip>
+                  <span v-else />
                   <v-btn
                     icon
                     size="small"
@@ -184,6 +214,7 @@ async function downloadItem(item) {
       <v-card v-if="selected" rounded="lg">
         <v-img :src="selected.src" :alt="selected.title" max-height="75vh" contain />
         <v-card-actions class="pa-4">
+          <v-chip v-if="isAi(selected)" size="small" variant="tonal" class="mr-2">AI</v-chip>
           <v-btn color="primary" prepend-icon="mdi-download" @click="downloadItem(selected)">
             Download
           </v-btn>
@@ -217,5 +248,11 @@ async function downloadItem(item) {
 .wallpaper-card {
   cursor: pointer;
   overflow: hidden;
+}
+
+.ai-badge {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.92;
 }
 </style>
