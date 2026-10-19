@@ -171,15 +171,23 @@ async function downloadItem(item) {
                 lazy
               >
                 <div class="d-flex justify-space-between align-start pa-2">
-                  <v-chip
+                  <v-tooltip
                     v-if="isAi(item)"
-                    size="x-small"
-                    variant="flat"
-                    color="surface"
-                    class="ai-badge"
+                    text="This was made or modified using artificial intelligence."
+                    location="top"
                   >
-                    AI
-                  </v-chip>
+                    <template #activator="{ props: tip }">
+                      <v-chip
+                        v-bind="tip"
+                        size="x-small"
+                        variant="flat"
+                        color="surface"
+                        class="ai-badge"
+                      >
+                        AI
+                      </v-chip>
+                    </template>
+                  </v-tooltip>
                   <span v-else />
                   <v-btn
                     icon
@@ -214,7 +222,15 @@ async function downloadItem(item) {
       <v-card v-if="selected" rounded="lg">
         <v-img :src="selected.src" :alt="selected.title" max-height="75vh" contain />
         <v-card-actions class="pa-4">
-          <v-chip v-if="isAi(selected)" size="small" variant="tonal" class="mr-2">AI</v-chip>
+          <v-tooltip
+            v-if="isAi(selected)"
+            text="This was made or modified using artificial intelligence."
+            location="top"
+          >
+            <template #activator="{ props: tip }">
+              <v-chip v-bind="tip" size="small" variant="tonal" class="mr-2">AI</v-chip>
+            </template>
+          </v-tooltip>
           <v-btn color="primary" prepend-icon="mdi-download" @click="downloadItem(selected)">
             Download
           </v-btn>

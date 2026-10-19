@@ -1,0 +1,15 @@
+[Unit]
+Description=Rex Wallpapers Cloudflare AI generator (24/7)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/rexwallpapers
+ExecStart=/usr/bin/node scripts/generate-wallpapers.mjs --loop
+Restart=always
+RestartSec=30
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate": "node scripts/generate-wallpapers.mjs --count 20",
+    "generate:dry": "node scripts/generate-wallpapers.mjs --dry-run --count 5",
+    "generate:loop": "node scripts/generate-wallpapers.mjs --loop"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
