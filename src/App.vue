@@ -1,7 +1,7 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 
-const wallpapers = ref([])
+const wallpapers = shallowRef([])
 const loading = ref(true)
 const loadingShard = ref(false)
 const error = ref('')
@@ -12,6 +12,7 @@ const dialog = ref(false)
 const snack = ref(false)
 const snackText = ref('')
 const favorites = ref(new Set(JSON.parse(localStorage.getItem('wp-favs') || '[]')))
+const brokenIds = ref(new Set())
 const showFavsOnly = ref(false)
 const hideAi = ref(false)
 
@@ -32,18 +33,38 @@ const hasActiveFilters = computed(
 
 const totalAvailable = computed(() => localTotal.value + catalogTotal.value)
 
+function hydrateRow(row, shardIdx, rowIdx) {
+  if (Array.isArray(row)) {
+    const [title, src, thumb, category, source] = row
+    const id = `s${shardIdx}-${rowIdx}`
+    return {
+      id,
+      file: `${id}.jpg`,
+      src,
+      thumb: thumb || src,
+      title: title || id,
+      category: category || 'general',
+      source: source || 'external',
+      ai: false,
+    }
+  }
+  return row
+}
+
 async function loadNextShard() {
   if (loadingShard.value || nextShardIdx.value >= catalogShards.value.length) return false
   loadingShard.value = true
   try {
-    const shard = catalogShards.value[nextShardIdx.value]
+    const idx = nextShardIdx.value
+    const shard = catalogShards.value[idx]
     const res = await fetch(`/catalog/${shard.file}`)
     if (!res.ok) throw new Error('Shard fetch failed')
-    const rows = await res.json()
-    if (Array.isArray(rows) && rows.length) {
-      wallpapers.value = wallpapers.value.concat(rows)
+    const raw = await res.json()
+    if (Array.isArray(raw) && raw.length) {
+      const hydrated = raw.map((r, i) => hydrateRow(r, idx, i))
+      wallpapers.value = wallpapers.value.concat(hydrated)
     }
-    nextShardIdx.value += 1
+    nextShardIdx.value = idx + 1
     return true
   } catch {
     return false
@@ -104,16 +125,21 @@ function onScroll() {
 watch([query, showFavsOnly, hideAi], async () => {
   visibleCount.value = PAGE
   if (hasActiveFilters.value && nextShardIdx.value < catalogShards.value.length) {
-    while (nextShardIdx.value < catalogShards.value.length && filtered.value.length < PAGE * 3) {
+    let loaded = 0
+    while (nextShardIdx.value < catalogShards.value.length && filtered.value.length < PAGE * 3 && loaded < 5) {
       const ok = await loadNextShard()
       if (!ok) break
+      loaded += 1
     }
   }
 })
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
+  const broken = brokenIds.value
   return wallpapers.value.filter((item) => {
+    const key = item.id || item.file
+    if (broken.has(key)) return false
     if (showFavsOnly.value && !favorites.value.has(item.file)) return false
     if (hideAi.value && isAi(item)) return false
     if (!q) return true
@@ -131,6 +157,14 @@ const visible = computed(() => filtered.value.slice(0, visibleCount.value))
 const hasMore = computed(
   () => visible.value.length < filtered.value.length || nextShardIdx.value < catalogShards.value.length
 )
+
+function markBroken(item) {
+  const key = item.id || item.file
+  if (brokenIds.value.has(key)) return
+  const next = new Set(brokenIds.value)
+  next.add(key)
+  brokenIds.value = next
+}
 
 function openItem(item) {
   selected.value = item
@@ -244,6 +278,7 @@ async function downloadItem(item) {
                 :aspect-ratio="16 / 9"
                 cover
                 lazy
+                @error="markBroken(item)"
               >
                 <div class="d-flex justify-space-between align-start pa-2">
                   <v-tooltip
