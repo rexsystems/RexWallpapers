@@ -1,503 +1,428 @@
 {
-  "total": 1213104,
-  "shard_size": 10000,
+  "total": 2049280,
+  "clean_first": 139182,
+  "shard_size": 20000,
   "format": "tuple:[title,src,thumb,category,source]",
   "sources": {
     "wallhaven": 533,
     "nasa": 1840,
     "wikimedia": 340,
-    "openimages": 1168517,
-    "cma": 41874
+    "cma": 41874,
+    "openimages": 2004693
   },
   "shards": [
     {
       "file": "shard_0000.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0001.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0002.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0003.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0004.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0005.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0006.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0007.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0008.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0009.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0010.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0011.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0012.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0013.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0014.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0015.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0016.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0017.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0018.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0019.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0020.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0021.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0022.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0023.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0024.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0025.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0026.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0027.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0028.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0029.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0030.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0031.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0032.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0033.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0034.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0035.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0036.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0037.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0038.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0039.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0040.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0041.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0042.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0043.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0044.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0045.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0046.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0047.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0048.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0049.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0050.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0051.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0052.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0053.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0054.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0055.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0056.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0057.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0058.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0059.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0060.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0061.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0062.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0063.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0064.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0065.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0066.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0067.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0068.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0069.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0070.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0071.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0072.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0073.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0074.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0075.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0076.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0077.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0078.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0079.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0080.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0081.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0082.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0083.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0084.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0085.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0086.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0087.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0088.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0089.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0090.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0091.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0092.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0093.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0094.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0095.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0096.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0097.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0098.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0099.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0100.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0101.json",
-      "count": 10000
+      "count": 20000
     },
     {
       "file": "shard_0102.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0103.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0104.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0105.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0106.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0107.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0108.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0109.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0110.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0111.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0112.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0113.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0114.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0115.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0116.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0117.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0118.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0119.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0120.json",
-      "count": 10000
-    },
-    {
-      "file": "shard_0121.json",
-      "count": 3104
+      "count": 9280
     }
   ],
-  "updated_at": "2026-12-28T14:42:46Z"
+  "updated_at": "2026-12-28T14:44:13Z"
 }

@@ -2,8 +2,13 @@
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 
 const wallpapers = shallowRef([])
+const liveResults = shallowRef([])
 const loading = ref(true)
 const loadingShard = ref(false)
+const liveMode = ref(false)
+const liveLoading = ref(false)
+const livePage = ref(1)
+const liveHasMore = ref(false)
 const error = ref('')
 const query = ref('')
 const visibleCount = ref(36)
@@ -73,6 +78,87 @@ async function loadNextShard() {
   }
 }
 
+async function fetchLivePage(term, page = 1, append = false) {
+  if (liveLoading.value) return
+  liveLoading.value = true
+  const q = (term || 'landscape wallpaper').trim()
+  try {
+    const offset = (page - 1) * 24
+    const [ovRes, wmRes, nasaRes] = await Promise.allSettled([
+      fetch(
+        `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=20&page=${page}`
+      ).then((r) => (r.ok ? r.json() : null)),
+      fetch(
+        `https://commons.wikimedia.org/w/api.php?action=query&origin=*&generator=search&gsrsearch=${encodeURIComponent(
+          q
+        )}&gsrnamespace=6&gsrlimit=24&gsroffset=${offset}&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=800&format=json`
+      ).then((r) => (r.ok ? r.json() : null)),
+      fetch(
+        `https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=image&page=${page}`
+      ).then((r) => (r.ok ? r.json() : null)),
+    ])
+
+    const batch = []
+
+    if (ovRes.status === 'fulfilled' && ovRes.value?.results) {
+      for (const r of ovRes.value.results) {
+        if (!r.url) continue
+        batch.push({
+          id: `ov-${r.id}`,
+          file: `openverse-${r.id}.jpg`,
+          src: r.url,
+          thumb: r.thumbnail || r.url,
+          title: r.title || q,
+          category: 'live',
+          source: 'openverse',
+          ai: false,
+        })
+      }
+    }
+
+    if (wmRes.status === 'fulfilled' && wmRes.value?.query?.pages) {
+      for (const [pid, p] of Object.entries(wmRes.value.query.pages)) {
+        const ii = p.imageinfo?.[0]
+        if (!ii?.url || !ii.mime?.startsWith('image/') || ii.mime === 'image/svg+xml') continue
+        batch.push({
+          id: `wm-${pid}`,
+          file: `wikimedia-${pid}.jpg`,
+          src: ii.url,
+          thumb: ii.thumburl || ii.url,
+          title: (p.title || '').replace(/^File:/, ''),
+          category: 'live',
+          source: 'wikimedia',
+          ai: false,
+        })
+      }
+    }
+
+    if (nasaRes.status === 'fulfilled' && nasaRes.value?.collection?.items) {
+      for (const row of nasaRes.value.collection.items.slice(0, 16)) {
+        const meta = row.data?.[0]
+        const thumb = row.links?.find((l) => l.rel === 'preview')?.href
+        if (!meta?.nasa_id || !thumb) continue
+        batch.push({
+          id: `nasa-${meta.nasa_id}`,
+          file: `nasa-${meta.nasa_id}.jpg`,
+          src: thumb.replace('~thumb.jpg', '~orig.jpg'),
+          thumb,
+          title: meta.title || meta.nasa_id,
+          category: 'space',
+          source: 'nasa',
+          ai: false,
+        })
+      }
+    }
+
+    liveResults.value = append ? liveResults.value.concat(batch) : batch
+    livePage.value = page
+    liveHasMore.value = batch.length >= 12
+  } finally {
+    liveLoading.value = false
+  }
+}
+
 onMounted(async () => {
   try {
     const [manifestRes, catalogRes] = await Promise.allSettled([
@@ -110,6 +196,12 @@ onUnmounted(() => {
 })
 
 async function loadMore() {
+  if (liveMode.value) {
+    if (liveHasMore.value && !liveLoading.value) {
+      await fetchLivePage(query.value, livePage.value + 1, true)
+    }
+    return
+  }
   if (visibleCount.value + PAGE >= filtered.value.length && nextShardIdx.value < catalogShards.value.length) {
     await loadNextShard()
   }
@@ -122,7 +214,17 @@ function onScroll() {
   }
 }
 
+let liveDebounce = null
+watch([query, liveMode], () => {
+  if (!liveMode.value) return
+  clearTimeout(liveDebounce)
+  liveDebounce = setTimeout(() => {
+    fetchLivePage(query.value, 1, false)
+  }, 350)
+})
+
 watch([query, showFavsOnly, hideAi], async () => {
+  if (liveMode.value) return
   visibleCount.value = PAGE
   if (hasActiveFilters.value && nextShardIdx.value < catalogShards.value.length) {
     let loaded = 0
@@ -135,8 +237,11 @@ watch([query, showFavsOnly, hideAi], async () => {
 })
 
 const filtered = computed(() => {
-  const q = query.value.trim().toLowerCase()
   const broken = brokenIds.value
+  if (liveMode.value) {
+    return liveResults.value.filter((item) => !broken.has(item.id || item.file))
+  }
+  const q = query.value.trim().toLowerCase()
   return wallpapers.value.filter((item) => {
     const key = item.id || item.file
     if (broken.has(key)) return false
@@ -152,11 +257,12 @@ const filtered = computed(() => {
   })
 })
 
-const visible = computed(() => filtered.value.slice(0, visibleCount.value))
+const visible = computed(() => (liveMode.value ? filtered.value : filtered.value.slice(0, visibleCount.value)))
 
-const hasMore = computed(
-  () => visible.value.length < filtered.value.length || nextShardIdx.value < catalogShards.value.length
-)
+const hasMore = computed(() => {
+  if (liveMode.value) return liveHasMore.value
+  return visible.value.length < filtered.value.length || nextShardIdx.value < catalogShards.value.length
+})
 
 function markBroken(item) {
   const key = item.id || item.file
@@ -183,6 +289,7 @@ function resetFilters() {
   query.value = ''
   showFavsOnly.value = false
   hideAi.value = false
+  liveMode.value = false
 }
 
 async function downloadItem(item) {
@@ -211,8 +318,16 @@ async function downloadItem(item) {
     <v-app-bar flat border density="comfortable" color="surface">
       <v-app-bar-title class="font-weight-bold">Rex Wallpapers</v-app-bar-title>
       <v-chip size="small" class="mr-3" variant="tonal">
-        {{ (hasActiveFilters ? filtered.length : totalAvailable).toLocaleString() }}
+        {{ liveMode ? `${filtered.length.toLocaleString()} live (750M+)` : (hasActiveFilters ? filtered.length : totalAvailable).toLocaleString() }}
       </v-chip>
+      <v-btn
+        :variant="liveMode ? 'flat' : 'text'"
+        :color="liveMode ? 'primary' : undefined"
+        prepend-icon="mdi-earth"
+        @click="liveMode = !liveMode"
+      >
+        Live Web
+      </v-btn>
       <v-btn
         :variant="hideAi ? 'flat' : 'text'"
         :color="hideAi ? 'primary' : undefined"
@@ -236,18 +351,18 @@ async function downloadItem(item) {
         <v-text-field
           v-model="query"
           class="mb-6"
-          label="Search"
+          :label="liveMode ? 'Search 750M+ live images (Openverse, Wikimedia, NASA)' : 'Search'"
           prepend-inner-icon="mdi-magnify"
           hide-details
           clearable
           density="comfortable"
           variant="outlined"
-          max-width="480"
+          max-width="560"
         />
 
         <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
 
-        <v-row v-if="loading" dense>
+        <v-row v-if="loading || (liveMode && liveLoading && !visible.length)" dense>
           <v-col v-for="n in 9" :key="n" cols="12" sm="6" lg="4">
             <v-skeleton-loader type="image" height="200" />
           </v-col>
@@ -320,7 +435,7 @@ async function downloadItem(item) {
         <div v-if="!loading && hasMore" class="text-center mt-8">
           <v-btn
             variant="tonal"
-            :loading="loadingShard"
+            :loading="loadingShard || liveLoading"
             @click="loadMore"
           >
             Load more
