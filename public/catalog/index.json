@@ -1,6 +1,6 @@
 {
-  "total": 2049280,
-  "clean_first": 139182,
+  "total": 2714750,
+  "clean_first": 805470,
   "shard_size": 20000,
   "format": "tuple:[title,src,thumb,category,source]",
   "sources": {
@@ -8,7 +8,8 @@
     "nasa": 1840,
     "wikimedia": 340,
     "cma": 41874,
-    "openimages": 2004693
+    "openimages": 2004693,
+    "smithsonian": 665470
   },
   "shards": [
     {
@@ -38,6 +39,142 @@
     {
       "file": "shard_0006.json",
       "count": 20000
+    },
+    {
+      "file": "si_0000.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0001.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0002.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0003.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0004.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0005.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0006.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0007.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0008.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0009.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0010.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0011.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0012.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0013.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0014.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0015.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0016.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0017.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0018.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0019.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0020.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0021.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0022.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0023.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0024.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0025.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0026.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0027.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0028.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0029.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0030.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0031.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0032.json",
+      "count": 20000
+    },
+    {
+      "file": "si_0033.json",
+      "count": 5470
     },
     {
       "file": "shard_0007.json",
@@ -424,5 +561,6 @@
       "count": 9280
     }
   ],
-  "updated_at": "2026-12-28T14:44:13Z"
+  "updated_at": "2026-12-28T15:07:30Z",
+  "clean_shard_count": 41
 }
