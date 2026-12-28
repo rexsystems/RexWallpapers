@@ -21,6 +21,8 @@ const favorites = ref(new Set(JSON.parse(localStorage.getItem('wp-favs') || '[]'
 const brokenIds = ref(new Set())
 const showFavsOnly = ref(false)
 const hideAi = ref(false)
+const showNsfw = ref(localStorage.getItem('wp-nsfw') === '1')
+const cleanShardCount = ref(7)
 
 const catalogShards = ref([])
 const shardOrder = ref([])
@@ -44,10 +46,9 @@ function shuffleArray(arr) {
   return copy
 }
 
-function buildRandomShardOrder(count) {
-  // Shards 0..6 hold the 139k clean zero-429 images (Wallhaven, NASA, Wikimedia, Unsplash, CMA, NGA).
-  // Shuffle clean shards first so initial feed & shuffles stay fast and crisp, then shuffle the rest.
-  const cleanCount = Math.min(7, count)
+function buildRandomShardOrder(count, cleanCap = 7) {
+  // Shuffle clean zero-429 shards first (Wallhaven, NASA, Wikimedia, Unsplash, CMA, NGA, Smithsonian), then the rest.
+  const cleanCount = Math.min(cleanCap, count)
   const clean = shuffleArray(Array.from({ length: cleanCount }, (_, i) => i))
   const rest = shuffleArray(Array.from({ length: Math.max(0, count - cleanCount) }, (_, i) => i + cleanCount))
   return clean.concat(rest)
@@ -142,7 +143,7 @@ async function fetchLivePage(term, page = 1, append = false) {
     const offset = (page - 1) * 24
     const [ovRes, wmRes, nasaRes] = await Promise.allSettled([
       fetch(
-        `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=20&page=${page}`
+        `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=20&page=${page}${showNsfw.value ? '&mature=true' : ''}`
       ).then((r) => (r.ok ? r.json() : null)),
       fetch(
         `https://commons.wikimedia.org/w/api.php?action=query&origin=*&generator=search&gsrsearch=${encodeURIComponent(
@@ -233,7 +234,8 @@ onMounted(async () => {
     if (catalogRes.status === 'fulfilled' && catalogRes.value) {
       catalogTotal.value = catalogRes.value.total || 0
       catalogShards.value = catalogRes.value.shards || []
-      shardOrder.value = buildRandomShardOrder(catalogShards.value.length)
+      cleanShardCount.value = catalogRes.value.clean_shard_count || 7
+      shardOrder.value = buildRandomShardOrder(catalogShards.value.length, cleanShardCount.value)
       wallpapers.value = initial
       await loadNextShard({ randomizeInsert: true })
       // Mix local AI + first random catalog shard together in random order on startup
@@ -277,7 +279,11 @@ function onScroll() {
 }
 
 let liveDebounce = null
-watch([query, liveMode], () => {
+watch(showNsfw, (val) => {
+  localStorage.setItem('wp-nsfw', val ? '1' : '0')
+})
+
+watch([query, liveMode, showNsfw], () => {
   if (!liveMode.value) return
   clearTimeout(liveDebounce)
   liveDebounce = setTimeout(() => {
@@ -332,6 +338,7 @@ const filtered = computed(() => {
     if (broken.has(key)) return false
     if (showFavsOnly.value && !favorites.value.has(item.file)) return false
     if (hideAi.value && isAi(item)) return false
+    if (!showNsfw.value && item.nsfw) return false
     if (!terms.length) return true
     const hay = `${item.title || ''} ${item.file || ''} ${item.category || ''} ${item.source || ''}`.toLowerCase()
     return terms.every((t) => hay.includes(t))
@@ -416,6 +423,14 @@ async function downloadItem(item) {
         @click="liveMode = !liveMode"
       >
         Live Web
+      </v-btn>
+      <v-btn
+        :variant="showNsfw ? 'flat' : 'text'"
+        :color="showNsfw ? 'error' : undefined"
+        prepend-icon="mdi-eye-outline"
+        @click="showNsfw = !showNsfw"
+      >
+        18+
       </v-btn>
       <v-btn
         :variant="hideAi ? 'flat' : 'text'"
