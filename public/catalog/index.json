@@ -1,0 +1,16 @@
+{
+  "total": 2360,
+  "shard_size": 5000,
+  "sources": {
+    "wallhaven": 180,
+    "nasa": 1840,
+    "wikimedia": 340
+  },
+  "shards": [
+    {
+      "file": "shard_0000.json",
+      "count": 2360
+    }
+  ],
+  "updated_at": "2026-12-28T14:40:49Z"
+}

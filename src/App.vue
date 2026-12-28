@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const wallpapers = ref([])
 const loading = ref(true)
+const loadingShard = ref(false)
 const error = ref('')
 const query = ref('')
 const visibleCount = ref(36)
@@ -14,17 +15,67 @@ const favorites = ref(new Set(JSON.parse(localStorage.getItem('wp-favs') || '[]'
 const showFavsOnly = ref(false)
 const hideAi = ref(false)
 
+const catalogShards = ref([])
+const nextShardIdx = ref(0)
+const catalogTotal = ref(0)
+const localTotal = ref(0)
+
 const PAGE = 36
 
 function isAi(item) {
   return item.ai !== false
 }
 
+const hasActiveFilters = computed(
+  () => Boolean(query.value.trim()) || showFavsOnly.value || hideAi.value
+)
+
+const totalAvailable = computed(() => localTotal.value + catalogTotal.value)
+
+async function loadNextShard() {
+  if (loadingShard.value || nextShardIdx.value >= catalogShards.value.length) return false
+  loadingShard.value = true
+  try {
+    const shard = catalogShards.value[nextShardIdx.value]
+    const res = await fetch(`/catalog/${shard.file}`)
+    if (!res.ok) throw new Error('Shard fetch failed')
+    const rows = await res.json()
+    if (Array.isArray(rows) && rows.length) {
+      wallpapers.value = wallpapers.value.concat(rows)
+    }
+    nextShardIdx.value += 1
+    return true
+  } catch {
+    return false
+  } finally {
+    loadingShard.value = false
+  }
+}
+
 onMounted(async () => {
   try {
-    const res = await fetch('/manifest.json')
-    const data = await res.json()
-    wallpapers.value = data.wallpapers || []
+    const [manifestRes, catalogRes] = await Promise.allSettled([
+      fetch('/manifest.json').then((r) => (r.ok ? r.json() : null)),
+      fetch('/catalog/index.json').then((r) => (r.ok ? r.json() : null)),
+    ])
+
+    const initial = []
+    if (manifestRes.status === 'fulfilled' && manifestRes.value?.wallpapers) {
+      const localList = manifestRes.value.wallpapers
+      localTotal.value = localList.length
+      initial.push(...localList)
+    }
+    wallpapers.value = initial
+
+    if (catalogRes.status === 'fulfilled' && catalogRes.value) {
+      catalogTotal.value = catalogRes.value.total || 0
+      catalogShards.value = catalogRes.value.shards || []
+      await loadNextShard()
+    }
+
+    if (!wallpapers.value.length) {
+      error.value = 'Could not load wallpapers.'
+    }
   } catch {
     error.value = 'Could not load wallpapers.'
   } finally {
@@ -37,14 +88,27 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
 })
 
+async function loadMore() {
+  if (visibleCount.value + PAGE >= filtered.value.length && nextShardIdx.value < catalogShards.value.length) {
+    await loadNextShard()
+  }
+  visibleCount.value = Math.min(visibleCount.value + PAGE, filtered.value.length)
+}
+
 function onScroll() {
   if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 900) {
-    visibleCount.value = Math.min(visibleCount.value + PAGE, filtered.value.length)
+    loadMore()
   }
 }
 
-watch([query, showFavsOnly, hideAi], () => {
+watch([query, showFavsOnly, hideAi], async () => {
   visibleCount.value = PAGE
+  if (hasActiveFilters.value && nextShardIdx.value < catalogShards.value.length) {
+    while (nextShardIdx.value < catalogShards.value.length && filtered.value.length < PAGE * 3) {
+      const ok = await loadNextShard()
+      if (!ok) break
+    }
+  }
 })
 
 const filtered = computed(() => {
@@ -53,11 +117,20 @@ const filtered = computed(() => {
     if (showFavsOnly.value && !favorites.value.has(item.file)) return false
     if (hideAi.value && isAi(item)) return false
     if (!q) return true
-    return item.file.toLowerCase().includes(q) || item.title.toLowerCase().includes(q)
+    return (
+      (item.file && item.file.toLowerCase().includes(q)) ||
+      (item.title && item.title.toLowerCase().includes(q)) ||
+      (item.category && item.category.toLowerCase().includes(q)) ||
+      (item.source && item.source.toLowerCase().includes(q))
+    )
   })
 })
 
 const visible = computed(() => filtered.value.slice(0, visibleCount.value))
+
+const hasMore = computed(
+  () => visible.value.length < filtered.value.length || nextShardIdx.value < catalogShards.value.length
+)
 
 function openItem(item) {
   selected.value = item
@@ -81,6 +154,7 @@ function resetFilters() {
 async function downloadItem(item) {
   try {
     const res = await fetch(item.src)
+    if (!res.ok) throw new Error('Fetch failed')
     const blob = await res.blob()
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -91,7 +165,8 @@ async function downloadItem(item) {
     snackText.value = 'Download started'
     snack.value = true
   } catch {
-    snackText.value = 'Download failed'
+    window.open(item.src, '_blank', 'noopener')
+    snackText.value = 'Opened full image in new tab'
     snack.value = true
   }
 }
@@ -102,7 +177,7 @@ async function downloadItem(item) {
     <v-app-bar flat border density="comfortable" color="surface">
       <v-app-bar-title class="font-weight-bold">Rex Wallpapers</v-app-bar-title>
       <v-chip size="small" class="mr-3" variant="tonal">
-        {{ filtered.length.toLocaleString() }}
+        {{ (hasActiveFilters ? filtered.length : totalAvailable).toLocaleString() }}
       </v-chip>
       <v-btn
         :variant="hideAi ? 'flat' : 'text'"
@@ -152,7 +227,7 @@ async function downloadItem(item) {
         <v-row v-else dense>
           <v-col
             v-for="item in visible"
-            :key="item.file"
+            :key="item.id || item.file"
             cols="12"
             sm="6"
             lg="4"
@@ -164,7 +239,7 @@ async function downloadItem(item) {
               @click="openItem(item)"
             >
               <v-img
-                :src="item.src"
+                :src="item.thumb || item.src"
                 :alt="item.title"
                 :aspect-ratio="16 / 9"
                 cover
@@ -207,10 +282,11 @@ async function downloadItem(item) {
           </v-col>
         </v-row>
 
-        <div v-if="!loading && visible.length < filtered.length" class="text-center mt-8">
+        <div v-if="!loading && hasMore" class="text-center mt-8">
           <v-btn
             variant="tonal"
-            @click="visibleCount = Math.min(visibleCount + PAGE, filtered.length)"
+            :loading="loadingShard"
+            @click="loadMore"
           >
             Load more
           </v-btn>
