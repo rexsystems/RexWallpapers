@@ -1,4 +1,4 @@
-/** Combinatorial prompt pool so each wallpaper is a different mix. */
+/** Expanded combinatorial prompt pool (10M+ unique mixes) for RexWallpapers. */
 
 export const THEMES = [
   { category: 'nature', subjects: [
@@ -10,6 +10,30 @@ export const THEMES = [
     'northern lights over frozen tundra',
     'tropical waterfall in dense jungle',
     'lavender fields under purple dusk sky',
+    'autumn maple valley in morning fog',
+    'glacier cave glowing ice blue',
+    'moss-covered basalt cliffs above crashing surf',
+    'golden wheat hills stretching to distant mountains',
+    'bioluminescent cove under a clear Milky Way',
+    'terraced rice paddies reflecting sunrise',
+    'sequoia giants with sunbeams cutting through mist',
+    'salt flat mirror reflecting towering thunderheads',
+    'wildflower meadow on a high Carpathian ridge',
+    'frozen waterfall suspended over dark granite',
+  ]},
+  { category: 'dark-oled', subjects: [
+    'obsidian monolith floating in pitch black space with thin silver rim light',
+    'single glowing ember drifting through velvety dark smoke',
+    'matte black topographic contour waves with faint gold edge',
+    'deep charcoal carbon weave catching subtle cyan reflection',
+    'crescent moon illuminating a dark glassy sea',
+    'midnight volcanic basalt columns with faint lava veins',
+    'dark liquid mercury ripples on pure black background',
+    'lone neon red laser line cutting across a dark cavern',
+    'pitch-black forest silhouette under a faint green aurora',
+    'sleek black geometric prism refracting one thin rainbow beam',
+    'nocturnal rain droplets on dark tinted glass with distant bokeh',
+    'eclipse corona blazing around a pure black sun disc',
   ]},
   { category: 'cyberpunk', subjects: [
     'neon rain-soaked megacity street from rooftop',
@@ -18,6 +42,12 @@ export const THEMES = [
     'underground tech market with blue neon haze',
     'abandoned industrial zone with magenta lights',
     'futuristic bridge spanning a dark canal city',
+    'elevated monorail slicing through neon fog',
+    'server monolith tower humming with amber status lights',
+    'cybernetic greenhouse glowing violet inside a brutalist megastructure',
+    'night skyline of tiered arcologies under acid rain',
+    'neon-lit ramen stall tucked beneath a colossal highway overpass',
+    'rooftop satellite array overlooking a sprawling electric metropolis',
   ]},
   { category: 'space', subjects: [
     'ringed planet rising over a barren moon',
@@ -26,6 +56,12 @@ export const THEMES = [
     'asteroid field near a gas giant',
     'orbital station overlooking Earth at night',
     'comet tail crossing a starfield',
+    'accretion disk glowing around a supermassive black hole',
+    'ice geysers erupting from a distant moon toward Saturn',
+    'deep space pillar of creation dust clouds',
+    'solar flare arcing off a blazing orange star',
+    'derelict starship drifting through a crimson nebula',
+    'twin moons hanging above a crystalline exoplanet horizon',
   ]},
   { category: 'abstract', subjects: [
     'fluid metal ribbons twisting through void',
@@ -34,6 +70,12 @@ export const THEMES = [
     'iridescent smoke forming soft shapes',
     'fractured glass planes floating in fog',
     'color fields bleeding into sharp edges',
+    'layered silk waves in cobalt and burnt orange',
+    'chrome spheres suspended over a rippled mirror floor',
+    'kinetic sculpture of brushed brass arcs',
+    'translucent resin blocks stacked with caustic light',
+    'parametric wave surface in matte terracotta and cream',
+    'oil slick macro interference swirls on dark water',
   ]},
   { category: 'architecture', subjects: [
     'brutalist concrete plaza in golden hour',
@@ -42,6 +84,12 @@ export const THEMES = [
     'minimalist Japanese house with courtyard',
     'gothic cathedral interior with light shafts',
     'cliffside villa overlooking the sea',
+    'spiral concrete staircase shot from below',
+    'futuristic white museum atrium with sweeping curves',
+    'nordic timber cabin cantilevered over a fjord',
+    'abandoned greenhouse overgrown with ferns',
+    'desert observatory dome under twilight sky',
+    'arched limestone aqueduct crossing a misty gorge',
   ]},
   { category: 'cars', subjects: [
     'classic muscle car on an empty desert highway',
@@ -49,20 +97,21 @@ export const THEMES = [
     'vintage rally car on a mountain switchback',
     'rain-covered sports car under streetlamps',
     'off-road truck on a dusty mesa trail',
+    'midnight JDM coupe parked on a wet Tokyo rooftop garage',
+    'matte black hypercar silhouette in a foggy wind tunnel',
+    'classic European grand tourer along the Amalfi coast',
+    'endurance race car streaking past blurred pit lights',
+    'retro station wagon camped beneath alpine stars',
   ]},
-  { category: 'fantasy', subjects: [
-    'floating islands with waterfalls into clouds',
-    'enchanted forest path lit by glowing fungi',
-    'dragon silhouette over a medieval castle',
-    'crystal cave with underground lake',
-    'ruined city reclaimed by giant roots',
-  ]},
-  { category: 'ocean', subjects: [
-    'storm wave crashing under dramatic sky',
-    'calm teal lagoon with coral shallows',
-    'underwater kelp forest shafts of light',
-    'rocky coastline at blue hour',
-    'sailboat silhouette on a moonlit sea',
+  { category: 'anime', subjects: [
+    'quiet Japanese train platform overlooking the sea at golden hour',
+    'floating lantern festival over a mountain river at dusk',
+    'solitary shrine gate on a misty cedar hillside',
+    'summer cumulonimbus clouds towering above a small coastal town',
+    'rooftop water tower at sunset with glowing city below',
+    'cozy hillside workshop overlooking a valley of windmills',
+    'cherry blossom avenue reflecting in rain puddles at twilight',
+    'ancient torii gate standing in calm ocean tide under stars',
   ]},
   { category: 'minimal', subjects: [
     'single distant mountain in soft fog',
@@ -70,34 +119,56 @@ export const THEMES = [
     'lone tree on a snow plain',
     'desert dune ridge with long shadow',
     'still lake with barely visible horizon',
+    'single white sailboat on pale slate water',
+    'soft pastel gradient sky above a thin dark treeline',
+    'solitary red lighthouse on a flat misty peninsula',
+    'clean architectural shadow diagonal across a plaster wall',
+    'smooth river pebbles arranged on pale wet sand',
   ]},
-  { category: 'surreal', subjects: [
+  { category: 'art', subjects: [
+    'floating islands with waterfalls into clouds',
+    'enchanted forest path lit by glowing fungi',
+    'dragon silhouette over a medieval castle',
+    'crystal cave with underground lake',
+    'ruined city reclaimed by giant roots',
     'staircase dissolving into open sky',
-    'giant clock faces floating over a quiet town',
-    'rooms opening into endless ocean',
     'mirrors reflecting impossible landscapes',
-    'buildings melting into soft sand',
+    'ukiyo-e inspired great wave under a copper moon',
+    'oil-painted stormy seascape with towering galleon',
+    'ancient astronomical clockwork floating in twilight clouds',
   ]},
 ]
 
 export const STYLES = [
-  'photorealistic wallpaper art',
-  'cinematic still, subtle film grain',
-  'ultra detailed digital matte painting',
-  'clean modern photography look',
-  'soft painterly atmosphere',
-  'high contrast dramatic lighting',
+  'ultra-detailed digital art',
+  'cinematic 35mm film photography',
+  'clean octane 3D render',
+  'atmospheric matte painting',
+  'fine art medium-format photography',
+  'painterly concept art with crisp brushwork',
+  'hyper-clean architectural photography',
+  'moody anamorphic cinema still',
+  'stylized Japanese cel-shaded background art',
+  'minimalist Swiss graphic aesthetic',
+  'macro studio photography with crisp depth of field',
+  'vivid HDR landscape photography',
+  'retro 80s airbrush sci-fi illustration',
+  'editorial luxury product photography',
 ]
 
 export const LIGHTING = [
-  'golden hour warm light',
-  'cool blue hour',
-  'moody overcast soft light',
-  'harsh midday sun with deep shadows',
-  'neon glow and wet reflections',
-  'volumetric fog and god rays',
+  'golden hour rim lighting',
+  'soft blue hour twilight',
+  'dramatic volumetric god rays',
+  'moody overcast diffused light',
+  'crisp neon magenta and cyan reflections',
   'moonlight and long shadows',
   'stormy dramatic sky light',
+  'warm tungsten glow against cold shadow',
+  'harsh desert midday contrast',
+  'pastel dawn alpenglow',
+  'subtle bioluminescent underglow',
+  'high-contrast chiaroscuro lighting',
 ]
 
 const COMPOSITIONS_DESKTOP = [
@@ -106,6 +177,8 @@ const COMPOSITIONS_DESKTOP = [
   'expansive horizon with layered depth left to right',
   'cinematic establishing shot, wide framing',
   'broad scenic view suitable for a monitor wallpaper',
+  'low-angle wide shot with clean negative space for desktop icons',
+  'aerial drone perspective sweeping across the scene',
 ]
 
 const COMPOSITIONS_SQUARE = [
@@ -113,6 +186,7 @@ const COMPOSITIONS_SQUARE = [
   'balanced square frame, subject fills the middle',
   'close atmospheric scene with vertical depth',
   'iconic single-subject frame',
+  'clean symmetrical composition with generous breathing room',
 ]
 
 export const NEGATIVE =
